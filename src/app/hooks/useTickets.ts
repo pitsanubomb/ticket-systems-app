@@ -1,6 +1,7 @@
+// hooks/useTickets.ts
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Ticket, PaginatedTicketsResponse, TicketQueryParams } from '@/types';
-import { ticketApi } from '@/lib/api';
+import { Ticket, TicketQueryParams } from '@/app/types';
+import { ticketApi } from '@/app/lib/api';
 
 interface UseTicketsResult {
   tickets: Ticket[];
@@ -37,7 +38,7 @@ export function useTickets(params: TicketQueryParams): UseTicketsResult {
       if (latestParams.current.priority) queryParams.append('priority', latestParams.current.priority);
       if (latestParams.current.search) queryParams.append('search', latestParams.current.search);
       queryParams.append('page', (latestParams.current.page || 1).toString());
-      queryParams.append('pageSize', (latestParams.current.pageSize || 10).toString());
+      queryParams.append('page-size', (latestParams.current.pageSize || 10).toString());
       if (latestParams.current.sortBy) queryParams.append('sortBy', latestParams.current.sortBy);
       if (latestParams.current.sortOrder) queryParams.append('sortOrder', latestParams.current.sortOrder);
 
@@ -67,11 +68,9 @@ export function useTickets(params: TicketQueryParams): UseTicketsResult {
   }, []); // Dependencies are stable because we use a ref for params
 
   useEffect(() => {
-    // Stringify params to create a stable dependency for this effect
     // This ensures fetchTickets is called only when relevant params change
-    const paramsString = JSON.stringify(params);
     fetchTickets();
-  }, [params, fetchTickets]); // fetchTickets is stable due to useCallback, paramsString ensures re-run when params truly change
+  }, [params, fetchTickets]); // fetchTickets is stable due to useCallback
 
   const refetch = () => {
     fetchTickets();

@@ -1,7 +1,7 @@
 // hooks/useTicket.ts
 import { useState, useEffect, useCallback } from 'react';
-import { Ticket } from '@/types';
-import { ticketApi } from '@/lib/api';
+import { Ticket } from '@/app/types';
+import { ticketApi } from '@/app/lib/api';
 
 interface UseTicketResult {
   ticket: Ticket | null;
