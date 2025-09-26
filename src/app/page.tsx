@@ -29,14 +29,12 @@ function TicketsListContent() {
   const currentQueryParams: TicketQueryParams = React.useMemo(() => ({
     page: parseInt(searchParams.get('page') || '1'),
     pageSize: parseInt(searchParams.get('pageSize') || '10'),
-    sortBy: searchParams.get('sortBy') || 'createdAt',
-    sortOrder: (searchParams.get('sortOrder') as 'asc' | 'desc') || 'desc',
     search: debouncedSearchTerm,
     status: localStatusFilter,
     priority: localPriorityFilter,
   }), [searchParams, debouncedSearchTerm, localStatusFilter, localPriorityFilter]);
 
-  const { tickets, loading, error, totalPages, currentPage } = useTickets(currentQueryParams);
+  const { tickets, loading, error, totalPages, currentPage, refetch } = useTickets(currentQueryParams);
 
   // Function to build and push new URLSearchParams
   const updateUrl = useCallback((newQueryParams: Partial<TicketQueryParams>) => {
@@ -76,43 +74,85 @@ function TicketsListContent() {
   };
 
   return (
-    <div className="container mx-auto p-4">
-      <h1 className="text-3xl font-bold mb-6 text-gray-800">Tickets Dashboard</h1>
+    <div className="container mx-auto p-4 max-w-7xl">
 
-      <div className="flex flex-col md:flex-row justify-between items-center mb-6 space-y-4 md:space-y-0 md:space-x-4">
-        <Link href="/new-ticket" className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded shadow-lg transition-all duration-300 w-full md:w-auto text-center">
+      {/* Header with Create Button */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-800 mb-2">Tickets Dashboard</h1>
+          <p className="text-gray-600">Manage and track your support tickets</p>
+        </div>
+        <Link 
+          href="/new-ticket" 
+          className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center gap-2 whitespace-nowrap"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+          </svg>
           Create New Ticket
         </Link>
-        <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4 w-full md:w-auto">
-          <input
-            type="text"
-            placeholder="Search titles or descriptions..."
-            value={localSearchTerm}
-            onChange={handleSearchChange}
-            className="p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 w-full sm:w-auto transition-colors"
-          />
-          <select
-            value={localStatusFilter}
-            onChange={handleStatusChange}
-            className="p-2 border border-gray-300 rounded-md w-full sm:w-auto focus:ring-blue-500 focus:border-blue-500 transition-colors"
-          >
-            <option value="">All Statuses</option>
-            <option value="New">New</option>
-            <option value="Open">Open</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Resolved">Resolved</option>
-            <option value="Closed">Closed</option>
-          </select>
-          <select
-            value={localPriorityFilter}
-            onChange={handlePriorityChange}
-            className="p-2 border border-gray-300 rounded-md w-full sm:w-auto focus:ring-blue-500 focus:border-blue-500 transition-colors"
-          >
-            <option value="">All Priorities</option>
-            <option value="Low">Low</option>
-            <option value="Medium">Medium</option>
-            <option value="High">High</option>
-          </select>
+      </div>
+
+      {/* Filters Section */}
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
+        <div className="flex flex-col lg:flex-row gap-4">
+          {/* Search Input */}
+          <div className="flex-1 min-w-0">
+            <label htmlFor="search-input" className="block text-sm font-medium text-gray-700 mb-2">
+              Search Tickets
+            </label>
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <input
+                id="search-input"
+                type="text"
+                placeholder="Search titles or descriptions..."
+                value={localSearchTerm}
+                onChange={handleSearchChange}
+                className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors placeholder-gray-500 text-gray-900"
+              />
+            </div>
+          </div>
+
+          {/* Status Filter */}
+          <div className="w-full lg:w-48">
+            <label htmlFor="status-filter" className="block text-sm font-medium text-gray-700 mb-2">
+              Status
+            </label>
+            <select
+              id="status-filter"
+              value={localStatusFilter}
+              onChange={handleStatusChange}
+              className="block w-full py-3 px-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors bg-white text-gray-900"
+            >
+              <option value="">All Status</option>
+              <option value="OPEN">Open</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="RESOLVED">Resolved</option>
+            </select>
+          </div>
+
+          {/* Priority Filter */}
+          <div className="w-full lg:w-48">
+            <label htmlFor="priority-filter" className="block text-sm font-medium text-gray-700 mb-2">
+              Priority
+            </label>
+            <select
+              id="priority-filter"
+              value={localPriorityFilter}
+              onChange={handlePriorityChange}
+              className="block w-full py-3 px-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors bg-white text-gray-900"
+            >
+              <option value="">All Priorities</option>
+              <option value="LOW">Low</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="HIGH">High</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -127,7 +167,7 @@ function TicketsListContent() {
       ) : tickets.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {tickets.map((ticket) => (
-            <TicketCard key={ticket.id} ticket={ticket} />
+            <TicketCard key={ticket.id} ticket={ticket} onDelete={refetch} />
           ))}
         </div>
       ) : (
