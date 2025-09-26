@@ -2,16 +2,26 @@ export interface Ticket {
   id: string;
   title: string;
   description: string;
-  priority: 'Low' | 'Medium' | 'High';
-  status: 'Open' | 'In Progress' | 'Resolved';
+  priority: 'LOW' | 'MEDIUM' | 'HIGH';
+  status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED';
 }
+
+// export interface PaginatedTicketsResponse {
+//   data:{
+//     tickets: Ticket[];
+//     totalTickets: number;
+//     page: number;
+//     pageSize: number;
+//     totalPages: number; 
+//   }
+// }
 
 export interface PaginatedTicketsResponse {
   tickets: Ticket[];
   totalTickets: number;
   page: number;
   pageSize: number;
-  totalPages: number;
+  totalPages: number; 
 }
 
 export interface ApiResponse<T> {
