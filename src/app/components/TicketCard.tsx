@@ -9,6 +9,7 @@ import React from 'react';
 
 interface TicketCardProps {
   ticket: Ticket;
+  onDelete?: () => void;
 }
 
 const getPriorityColor = (priority: Ticket['priority']) => {
@@ -37,7 +38,7 @@ const getStatusColor = (status: Ticket['status']) => {
   }
 };
 
-export default function TicketCard({ ticket }: TicketCardProps) {
+export default function TicketCard({ ticket, onDelete }: TicketCardProps) {
   const router = useRouter();
 
   const handleDelete = async () => {
@@ -46,7 +47,13 @@ export default function TicketCard({ ticket }: TicketCardProps) {
         const result = await ticketApi.deleteTicket(ticket.id);
 
         if (result.success) {
-          router.refresh(); // Revalidate data on the dashboard page
+          // Call the onDelete callback to refresh the data
+          if (onDelete) {
+            onDelete();
+          } else {
+            // Fallback to router.refresh if no callback provided
+            router.refresh();
+          }
           alert(result.message);
         } else {
           alert(`Failed to delete ticket: ${result.message}`);
