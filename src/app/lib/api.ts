@@ -70,12 +70,12 @@ export const ticketApi = {
     }
   },
 
-  // PATCH /tickets/:id (Update)
+  // PUT /tickets/:id (Update)
   updateTicket: async (id: string, ticketData: Partial<Ticket>): Promise<ApiResponse<Ticket>> => {
     if (!API_BASE_URL) return { success: false, message: "API_BASE_URL is not configured." };
     try {
       const response = await fetch(`${API_BASE_URL}/tickets/${id}`, {
-        method: 'PATCH',
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(ticketData),
       });
